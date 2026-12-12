@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatOutline &amp; Clean Export — Floating Outline &amp; Clean Export for ChatGPT, Claude &amp; Gemini</title>
+  <meta name="description" content="A lightweight, 100% local Chrome &amp; Edge (Manifest V3) extension that adds a floating prompt outline and clean Markdown, Vector PDF, Word &amp; HTML export to ChatGPT, Claude, and Gemini.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E3A8A'/%3E%3Cstop offset='55%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='18' r='3.5' fill='%237DD3FC'/%3E%3Crect x='24' y='15' width='26' height='6' rx='3' fill='%23FFF'/%3E%3Ccircle cx='16' cy='31' r='3.5' fill='%23E0F2FE'/%3E%3Crect x='24' y='28' width='20' height='6' rx='3' fill='%23E0F2FE'/%3E%3Ccircle cx='16' cy='44' r='3.5' fill='%23E0F2FE'/%3E%3Crect x='24' y='41' width='12' height='6' rx='3' fill='%23E0F2FE'/%3E%3Ccircle cx='46' cy='45' r='11' fill='%23FFF'/%3E%3Cpath d='M46 40v10m-4-4l4 4 4-4' fill='none' stroke='%231E40AF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --cyan: #0ea5e9;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --text: #f1f5f9;
+        --text-muted: #cbd5e1;
+        --text-subtle: #94a3b8;
+        --border: #1e293b;
+        --accent: #3b82f6;
+        --accent-dark: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --success: #34d399;
+        --success-soft: rgba(16, 185, 129, 0.14);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 4.4vw, 46px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-lead {
+      margin: 0 0 26px;
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 560px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, opacity 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* CSS UI Mockup */
+    .mockup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .mockup-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    .win-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .mockup-url {
+      margin-left: 8px;
+      padding: 2px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
+
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 1fr 188px;
+      gap: 12px;
+      padding: 16px;
+      min-height: 270px;
+    }
+
+    .mock-chat {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mock-user {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      max-width: 90%;
+    }
+
+    .mock-ai {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mock-code {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+
+    .mock-code-lang {
+      font-size: 9px;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
+    }
+
+    .mock-outline {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mock-outline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-pro {
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+    }
+
+    .mock-search {
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0 7px;
+      font-size: 10px;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+    }
+
+    .mock-items {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .mock-item {
+      font-size: 10.5px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-muted);
+    }
+
+    .mock-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .mock-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mock-btn {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .mock-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Sections */
+    .section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 38px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15.5px;
+    }
+
+    /* Platform Cards */
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .platform-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .platform-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .platform-card h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .platform-domains {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin: 0 0 10px;
+    }
+
+    .platform-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Pricing / Free vs Pro */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan-card.pro {
+      border-color: var(--accent);
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.14);
+      position: relative;
+    }
+
+    .plan-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin-bottom: 8px;
+    }
+
+    .plan-card.pro .plan-label {
+      color: var(--accent);
+    }
+
+    .plan-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .plan-sub {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .plan-list {
+      list-style: none;
+      margin: 0 0 24px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      flex: 1;
+    }
+
+    .plan-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    .check {
+      color: var(--success);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Privacy Banner */
+    .privacy-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .privacy-banner h3 {
+      margin: 0 0 6px;
+      font-size: 19px;
+    }
+
+    .privacy-banner p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 44px;
+      font-size: 13.5px;
+      color: var(--text-subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid,
+      .platforms-grid,
+      .features-grid,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 44px 0 36px;
+      }
+
+      .nav-links {
+        gap: 14px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .mockup-body {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links .hide-sm {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="./index.html">
+        <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1E3A8A"/>
+              <stop offset="55%" stop-color="#2563EB"/>
+              <stop offset="100%" stop-color="#0EA5E9"/>
+            </linearGradient>
+          </defs>
+          <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#logoGrad)"/>
+          <circle cx="16" cy="18" r="3.5" fill="#7DD3FC"/>
+          <rect x="24" y="15" width="26" height="6" rx="3" fill="#FFFFFF"/>
+          <circle cx="16" cy="31" r="3.5" fill="#E0F2FE"/>
+          <rect x="24" y="28" width="20" height="6" rx="3" fill="#E0F2FE"/>
+          <circle cx="16" cy="44" r="3.5" fill="#E0F2FE"/>
+          <rect x="24" y="41" width="12" height="6" rx="3" fill="#E0F2FE"/>
+          <circle cx="46" cy="45" r="11" fill="#FFFFFF"/>
+          <path d="M46 40v10m-4-4l4 4 4-4" fill="none" stroke="#1E40AF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>ChatOutline &amp; Clean Export</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#platforms" class="hide-sm">Platforms</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Free vs Pro</a>
+        <a href="./privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Chrome &amp; Microsoft Edge &bull; Manifest V3</div>
+          <h1>Navigate long AI chats &amp; export clean documents in one click.</h1>
+          <p class="hero-lead">
+            A fast, 100% local floating prompt outline and publication-grade exporter for <strong>ChatGPT</strong>, <strong>Claude</strong>, and <strong>Gemini</strong>. Keep fenced code blocks, GFM tables, and LaTeX formulas intact&mdash;with zero UI clutter.
+          </p>
+          <div class="cta-row">
+            <a href="#pricing" class="btn btn-primary">Explore Free &amp; Pro</a>
+            <a href="./privacy.html" class="btn btn-secondary">Read Privacy Policy</a>
+          </div>
+          <div class="trust-strip">
+            <span class="trust-item"><span class="trust-dot"></span>100% Local Processing</span>
+            <span class="trust-item"><span class="trust-dot"></span>No Account Required</span>
+            <span class="trust-item"><span class="trust-dot"></span>Shadow DOM Isolated</span>
+          </div>
+        </div>
+
+        <!-- Pure CSS Preview Mockup -->
+        <div class="mockup-card" aria-label="Interface preview">
+          <div class="mockup-bar">
+            <span class="win-dot"></span>
+            <span class="win-dot"></span>
+            <span class="win-dot"></span>
+            <span class="mockup-url">chatgpt.com &bull; claude.ai &bull; gemini.google.com</span>
+          </div>
+          <div class="mockup-body">
+            <div class="mock-chat">
+              <div class="mock-user">Write an async retry helper with exponential backoff</div>
+              <div class="mock-ai">
+                <div>Use jittered backoff with <code>t = 2^k</code>:</div>
+                <div class="mock-code">
+                  <div class="mock-code-lang">python</div>
+                  async def retry(fn):<br>
+                  &nbsp;&nbsp;await asyncio.sleep(2 ** k)
+                </div>
+                <div>Clean export strips buttons &amp; preserves tables + math.</div>
+              </div>
+            </div>
+            <div class="mock-outline">
+              <div class="mock-outline-head">
+                <span>Chat Outline</span>
+                <span class="pill-pro">PRO</span>
+              </div>
+              <div class="mock-search">Filter prompts...</div>
+              <div class="mock-items">
+                <div class="mock-item">1. Architecture review</div>
+                <div class="mock-item active">2. Async retry helper</div>
+                <div class="mock-item">3. Compare backoff math</div>
+                <div class="mock-item">4. Unit test checklist</div>
+              </div>
+              <div class="mock-btns">
+                <div class="mock-btn primary">Copy MD</div>
+                <div class="mock-btn">Export .md</div>
+                <div class="mock-btn">Vector PDF</div>
+                <div class="mock-btn">Word .doc</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Platforms -->
+    <section class="section" id="platforms">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for the 3 major AI chat workspaces</h2>
+          <p>Dedicated, multi-tier resilient DOM adapters with automatic light/dark theme matching and SPA route detection.</p>
+        </div>
+        <div class="platforms-grid">
+          <article class="platform-card">
+            <span class="platform-badge">Supported</span>
+            <h3>ChatGPT</h3>
+            <p class="platform-domains">chatgpt.com &bull; chat.openai.com</p>
+            <p>Supports both modern and classic layouts, preserves language-tagged code fences, KaTeX math, and strips action toolbars cleanly.</p>
+          </article>
+          <article class="platform-card">
+            <span class="platform-badge">Supported</span>
+            <h3>Claude</h3>
+            <p class="platform-domains">claude.ai</p>
+            <p>Accurately locates the active transcript feed, extracts sibling code-block language headers, and filters action bars and UI controls.</p>
+          </article>
+          <article class="platform-card">
+            <span class="platform-badge">Supported</span>
+            <h3>Google Gemini</h3>
+            <p class="platform-domains">gemini.google.com</p>
+            <p>100% compatible with Trusted Types CSP, preserves <code>data-math</code> LaTeX formulas, and removes Material Icon ligatures like <code>content_copy</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Everything you need to organize &amp; archive AI knowledge</h2>
+          <p>Engineered for zero bloat, clean typography, and faithful formatting across every export target.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+            </div>
+            <h3>Floating Prompt Outline</h3>
+            <p>Collapsible 280px sidebar indexes every user prompt automatically. Search in real time and click to smooth-scroll with subtle highlight feedback.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <h3>Clean Markdown Export</h3>
+            <p>Preserves headings, nested lists, task checkboxes, GFM tables, and fenced code blocks with language tags&mdash;auto-upgrading fences when code contains backticks.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19L20 5M7 5h6M10 5v6M14 19h6"/></svg>
+            </div>
+            <h3>Clean LaTeX &amp; MathML</h3>
+            <p>Extracts original <code>$...$</code> and <code>$$...$$</code> LaTeX source for Markdown and native MathML for PDF/Word&mdash;eliminating duplicate KaTeX visual garbage.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </div>
+            <h3>Publication-Grade Vector PDF</h3>
+            <p>Never blurry canvas screenshots. Native print stylesheets deliver crisp, selectable text with cover metadata, margins, sans/serif fonts, and clean page breaks.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <h3>Word (.doc) &amp; Single-File HTML</h3>
+            <p>Export cleanly formatted Word documents ready for MS Word &amp; WPS, or standalone HTML archives with clickable Table of Contents and automatic dark mode.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </div>
+            <h3>Strict Privacy &amp; Isolation</h3>
+            <p>Zero remote scripts, zero analytics, minimal MV3 permissions (<code>storage</code> + 4 AI domains only), and full Shadow DOM CSS isolation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free vs Pro -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simple pricing: Free forever core, one-time Pro unlock</h2>
+          <p>No subscriptions, no account creation, no cloud lock-in.</p>
+        </div>
+        <div class="compare-grid">
+          <div class="plan-card">
+            <span class="plan-label">Free Plan</span>
+            <h3 class="plan-title">$0 &mdash; Free Forever</h3>
+            <p class="plan-sub">Core navigation and full Markdown export with zero limits.</p>
+            <ul class="plan-list">
+              <li><span class="check">&#10003;</span><span>Floating prompt outline on ChatGPT, Claude &amp; Gemini</span></li>
+              <li><span class="check">&#10003;</span><span>Instant keyword search &amp; smooth-scroll jump with highlight</span></li>
+              <li><span class="check">&#10003;</span><span>Auto light/dark theme matching &amp; remember panel state</span></li>
+              <li><span class="check">&#10003;</span><span>One-click full conversation Copy Markdown &amp; Download <code>.md</code></span></li>
+              <li><span class="check">&#10003;</span><span>Code fence language tags, GFM tables &amp; clean LaTeX extraction</span></li>
+            </ul>
+            <a href="#support" class="btn btn-secondary">Available on Chrome &amp; Edge</a>
+          </div>
+
+          <div class="plan-card pro">
+            <span class="plan-label">Pro Plan &bull; One-Time License</span>
+            <h3 class="plan-title">Lifetime Pro Unlock</h3>
+            <p class="plan-sub">Pay once via license key. Unlock all advanced publishing formats.</p>
+            <ul class="plan-list">
+              <li><span class="check">&#10003;</span><span>Everything in Free, plus:</span></li>
+              <li><span class="check">&#10003;</span><span><strong>Selective Export:</strong> checkbox selection, Select All, Invert &amp; AI-Replies-Only mode</span></li>
+              <li><span class="check">&#10003;</span><span><strong>Clean Vector PDF:</strong> selectable text, cover metadata, margins &amp; Clean Sans / Academic Serif typography</span></li>
+              <li><span class="check">&#10003;</span><span><strong>Word (<code>.doc</code>) Export:</strong> clean styles compatible with MS Word &amp; WPS</span></li>
+              <li><span class="check">&#10003;</span><span><strong>Standalone HTML Archive:</strong> single self-contained file with built-in TOC</span></li>
+            </ul>
+            <a href="https://your-store.creem.io/checkout/chat-outline-pro" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Get Lifetime License Key</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Support Banner -->
+    <section class="section" id="support">
+      <div class="container">
+        <div class="privacy-banner">
+          <div>
+            <h3>Your conversations never leave your browser.</h3>
+            <p>
+              ChatOutline &amp; Clean Export processes every outline and document 100% locally. Need help, want to report a site layout update, or have a licensing question? Contact us at
+              <a href="mailto:support@example.com">support@example.com</a>.
+            </p>
+          </div>
+          <a href="./privacy.html" class="btn btn-secondary">View Full Privacy Policy &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 ChatOutline &amp; Clean Export. Independent browser extension; not affiliated with OpenAI, Anthropic, or Google.</div>
+      <div class="footer-links">
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="mailto:support@example.com">Support (support@example.com)</a>
+        <a href="https://github.com/your-org/chat-outline-export/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
