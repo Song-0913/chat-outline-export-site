@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy — ChatOutline &amp; Clean Export</title>
-  <meta name="description" content="Privacy Policy for ChatOutline &amp; Clean Export. 100% local processing in your browser with zero conversation data collection.">
+  <title>Privacy Policy — ChatOutline &amp; Clean Export by SongTools</title>
+  <meta name="description" content="Privacy Policy for ChatOutline &amp; Clean Export by SongTools. 100% local processing in your browser with zero conversation data collection.">
+  <link rel="canonical" href="https://song-0913.github.io/chat-outline-export-site/privacy.html">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E3A8A'/%3E%3Cstop offset='55%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='18' r='3.5' fill='%237DD3FC'/%3E%3Crect x='24' y='15' width='26' height='6' rx='3' fill='%23FFF'/%3E%3Ccircle cx='16' cy='31' r='3.5' fill='%23E0F2FE'/%3E%3Crect x='24' y='28' width='20' height='6' rx='3' fill='%23E0F2FE'/%3E%3Ccircle cx='16' cy='44' r='3.5' fill='%23E0F2FE'/%3E%3Crect x='24' y='41' width='12' height='6' rx='3' fill='%23E0F2FE'/%3E%3Ccircle cx='46' cy='45' r='11' fill='%23FFF'/%3E%3Cpath d='M46 40v10m-4-4l4 4 4-4' fill='none' stroke='%231E40AF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -184,7 +185,7 @@
     }
 
     .contact-box p {
-      margin: 4px 0;
+      margin: 5px 0;
     }
 
     .policy-footer {
@@ -196,6 +197,13 @@
       justify-content: space-between;
       gap: 12px;
       font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    .disclaimer {
+      width: 100%;
+      margin: 6px 0 0;
+      font-size: 12.5px;
       color: var(--text-subtle);
     }
 
@@ -234,7 +242,7 @@
         </svg>
         <span>ChatOutline &amp; Clean Export</span>
       </a>
-      <a href="./index.html">&larr; Back to Home</a>
+      <a href="./index.html">&larr; Back to Product Page</a>
     </div>
   </header>
 
@@ -242,73 +250,71 @@
     <article class="policy-card">
       <header class="policy-header">
         <h1>Privacy Policy</h1>
-        <p class="meta-dates">Effective Date: December 12, 2026 &nbsp;&bull;&nbsp; Last Updated: December 12, 2026</p>
+        <p class="meta-dates">Developer: SongTools &nbsp;&bull;&nbsp; Effective Date: December 12, 2026 &nbsp;&bull;&nbsp; Last Updated: December 12, 2026</p>
       </header>
 
       <div class="summary-box">
-        <strong>Privacy at a Glance: 100% Local Processing</strong>
-        ChatOutline &amp; Clean Export runs entirely inside your browser. We never read, collect, log, store, or transmit your AI conversations, prompts, browsing history, or personal data.
+        <strong>Privacy at a Glance: 100% Local Browser Processing</strong>
+        ChatOutline &amp; Clean Export (developed by SongTools) operates entirely inside your local browser. We never collect, store, log, or upload your AI conversations, prompts, browsing history, or personal data.
       </div>
 
       <h2>1. Zero Collection of Conversation or Personal Data</h2>
-      <p>ChatOutline &amp; Clean Export (&ldquo;the Extension&rdquo;) is built on a strict local-first, zero-tracking architecture. We <strong>do not</strong> collect, store, log, transmit, sell, or share any of the following:</p>
+      <p><strong>SongTools</strong> built <strong>ChatOutline &amp; Clean Export</strong> (&ldquo;the Extension&rdquo;) on a strict local-first, zero-tracking architecture. We <strong>do not</strong> collect, store, log, transmit, sell, or share any of the following:</p>
       <ul>
         <li>Your prompts, AI responses, conversation titles, or exported documents</li>
-        <li>Your browsing history, page URLs, cookies, or session tokens</li>
+        <li>Your browsing history, page URLs, cookies, or authentication tokens</li>
         <li>Account credentials, email addresses, IP logs, or personal identifiers</li>
         <li>Analytics, telemetry, crash reports, or third-party advertising trackers</li>
       </ul>
-      <p>All outline extraction, keyword filtering, DOM-to-Markdown conversion, and document generation (<code>.md</code>, Vector PDF, <code>.doc</code>, and <code>.html</code>) occur <strong>100% locally on your device</strong>.</p>
+      <p>All prompt outline extraction, keyword filtering, DOM-to-Markdown conversion, and document generation (<code>.md</code>, Vector PDF, <code>.doc</code>, and <code>.html</code>) are performed <strong>100% locally on your device</strong>.</p>
 
       <h2>2. Local Browser Storage Usage</h2>
-      <p>The Extension uses <code>chrome.storage.local</code> strictly on your device to save:</p>
+      <p>The Extension uses <code>chrome.storage.local</code> strictly on your local device to store:</p>
       <ul>
-        <li><strong>UI Preferences:</strong> Whether the floating outline panel was last expanded or collapsed, plus your preferred Vector PDF layout settings (cover metadata toggle, page margins, and typography style).</li>
-        <li><strong>Pro License Status:</strong> Local activation state, masked license key display, and activation instance ID if you unlock Pro features.</li>
-        <li><strong>Transient PDF Print Payload:</strong> When you click <strong>Vector PDF</strong>, the formatted export snapshot is briefly passed via <code>chrome.storage.local</code> to the Extension&rsquo;s own local print preview tab and is <strong>deleted immediately</strong> as soon as the preview loads (any unopened entry is automatically purged after 10 minutes).</li>
+        <li><strong>UI Preferences:</strong> Whether the floating outline panel was last expanded or collapsed, along with your preferred Vector PDF layout settings (cover metadata toggle, margins, and typography style).</li>
+        <li><strong>Pro License Status:</strong> Local activation status, masked license key display, and activation instance identifier if you choose to unlock Pro features.</li>
+        <li><strong>Transient PDF Print Payload:</strong> When you export a <strong>Vector PDF</strong>, the formatted snapshot is briefly passed via <code>chrome.storage.local</code> to the Extension&rsquo;s own local print preview tab and is <strong>deleted immediately</strong> once the preview loads (any unopened entry is automatically purged after 10 minutes).</li>
       </ul>
-      <p>None of this local storage data is synced or uploaded to external servers by the Extension.</p>
+      <p>None of this locally stored data is synced or uploaded to external servers by SongTools.</p>
 
       <h2>3. Optional Pro License Verification</h2>
       <p>The Extension requires <strong>no user account, sign-up, or login</strong>.</p>
       <ul>
-        <li>All free core features (floating prompt outline, search filtering, and full Markdown copy/download) operate completely offline with zero network requests.</li>
-        <li>If you choose to purchase a one-time Pro license and manually click <strong>Activate</strong>, the Extension&rsquo;s background service worker sends <strong>only the license key string you entered</strong> (along with a generic browser label such as <code>ChatOutline-Chrome</code>) over HTTPS to our license verification proxy, which forwards it to our payment provider (Creem) solely to verify validity.</li>
-        <li>No chat content, page URL, account email, or browsing activity is ever included in that request.</li>
+        <li>All free features (floating prompt outline, search filtering, and full Markdown copy/download) run completely offline with zero network requests.</li>
+        <li>If you purchase a one-time Pro License Key and manually click <strong>Activate</strong>, the Extension&rsquo;s background service worker sends <strong>only the license key string you entered</strong> (with a generic browser label such as <code>ChatOutline-Chrome</code>) over HTTPS to our license verification endpoint, which verifies validity through our merchant of record (Creem).</li>
+        <li>No conversation text, page URL, account email, or browsing activity is ever included in that verification request.</li>
       </ul>
 
-      <h2>4. Permissions Explanation</h2>
-      <p>The Extension follows the principle of least privilege and requests only the minimal permissions required to function:</p>
+      <h2>4. Minimal Permissions Explanation</h2>
+      <p>The Extension follows the principle of least privilege and requests only the minimum browser permissions required to function:</p>
       <ul>
-        <li><code>storage</code>: Saves local UI preferences, Pro activation state, and transient local print preview data on your device.</li>
-        <li><strong>Host access strictly limited to 4 domains:</strong>
-          <code>https://chatgpt.com/*</code>,
-          <code>https://chat.openai.com/*</code>,
-          <code>https://claude.ai/*</code>, and
-          <code>https://gemini.google.com/*</code>.
-        </li>
+        <li><code>storage</code>: Stores local UI preferences, local Pro activation status, and transient local print preview data on your device.</li>
+        <li><strong>Scoped Host Access:</strong> Strictly limited to supported web-based AI chat domains so the Extension can render the isolated Shadow DOM outline and read the active conversation locally when you trigger an export.</li>
       </ul>
       <p>The Extension never requests <code>&lt;all_urls&gt;</code>, <code>tabs</code>, <code>history</code>, or background browsing permissions, and never loads or executes remotely hosted code.</p>
 
-      <h2>5. Third-Party Services &amp; Children&rsquo;s Privacy</h2>
+      <h2>5. Payment Processing &amp; Children&rsquo;s Privacy</h2>
       <ul>
-        <li><strong>Payment Processing:</strong> Optional Pro license purchases take place on the external checkout page of our merchant of record (Creem). Payment details are governed by Creem&rsquo;s privacy policy and are never accessible to the Extension.</li>
-        <li><strong>Children&rsquo;s Privacy:</strong> Because we collect no personal data, we do not knowingly collect information from children under 13 (or the applicable age of digital consent).</li>
+        <li><strong>Payment Processing:</strong> Optional Pro license purchases are processed securely by our merchant of record (Creem). Payment details are handled directly by Creem under its own privacy policy and are never accessible to the Extension or SongTools.</li>
+        <li><strong>Children&rsquo;s Privacy:</strong> Because SongTools collects no personal data through the Extension, we do not knowingly collect information from children under 13 (or the applicable age of digital consent).</li>
       </ul>
 
       <h2>6. Changes to This Policy</h2>
-      <p>If we update this Privacy Policy in the future, we will revise the &ldquo;Last Updated&rdquo; date at the top of this page and publish the revised version alongside the Extension&rsquo;s store listing.</p>
+      <p>If we update this Privacy Policy in the future, we will revise the &ldquo;Last Updated&rdquo; date above and publish the updated version at <a href="https://song-0913.github.io/chat-outline-export-site/privacy.html">https://song-0913.github.io/chat-outline-export-site/privacy.html</a>.</p>
 
       <h2>7. Contact</h2>
-      <p>If you have any questions about this Privacy Policy or the Extension&rsquo;s privacy practices, please contact us:</p>
+      <p>If you have any questions about this Privacy Policy, licensing, or refund requests, please contact SongTools:</p>
       <div class="contact-box">
-        <p><strong>Support Email:</strong> <a href="mailto:support@example.com">support@example.com</a></p>
-        <p><strong>Issue Tracker:</strong> <a href="https://github.com/your-org/chat-outline-export/issues" target="_blank" rel="noopener noreferrer">https://github.com/your-org/chat-outline-export/issues</a></p>
+        <p><strong>Developer:</strong> SongTools</p>
+        <p><strong>Support Email:</strong> <a href="mailto:a18720458694@outlook.com">a18720458694@outlook.com</a></p>
+        <p><strong>Website:</strong> <a href="https://song-0913.github.io/chat-outline-export-site/">https://song-0913.github.io/chat-outline-export-site/</a></p>
+        <p><strong>Developer GitHub:</strong> <a href="https://github.com/Song-0913" target="_blank" rel="noopener noreferrer">https://github.com/Song-0913</a></p>
       </div>
 
       <footer class="policy-footer">
-        <span>ChatOutline &amp; Clean Export</span>
-        <a href="./index.html">Return to Product Page</a>
+        <span>&copy; 2026 SongTools &mdash; ChatOutline &amp; Clean Export</span>
+        <a href="https://song-0913.github.io/chat-outline-export-site/">Return to Product Page</a>
+        <p class="disclaimer">SongTools is an independent software developer and is not affiliated with any third-party AI platforms.</p>
       </footer>
     </article>
   </main>
