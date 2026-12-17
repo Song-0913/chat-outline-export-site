@@ -250,7 +250,7 @@
     <article class="policy-card">
       <header class="policy-header">
         <h1>Privacy Policy</h1>
-        <p class="meta-dates">Developer: SongTools &nbsp;&bull;&nbsp; Effective Date: December 12, 2026 &nbsp;&bull;&nbsp; Last Updated: December 12, 2026</p>
+        <p class="meta-dates">Developer: SongTools &nbsp;&bull;&nbsp; Effective Date: December 12, 2026 &nbsp;&bull;&nbsp; Last Updated: December 17, 2026</p>
       </header>
 
       <div class="summary-box">
@@ -269,29 +269,39 @@
       <p>All prompt outline extraction, keyword filtering, DOM-to-Markdown conversion, and document generation (<code>.md</code>, Vector PDF, <code>.doc</code>, and <code>.html</code>) are performed <strong>100% locally on your device</strong>.</p>
 
       <h2>2. Local Browser Storage Usage</h2>
-      <p>The Extension uses <code>chrome.storage.local</code> strictly on your local device to store:</p>
+      <p>The Extension uses Chrome/Edge <code>chrome.storage.local</code> strictly on your local device to store:</p>
       <ul>
         <li><strong>UI Preferences:</strong> Whether the floating outline panel was last expanded or collapsed, along with your preferred Vector PDF layout settings (cover metadata toggle, margins, and typography style).</li>
-        <li><strong>Pro License Status:</strong> Local activation status, masked license key display, and activation instance identifier if you choose to unlock Pro features.</li>
-        <li><strong>Transient PDF Print Payload:</strong> When you export a <strong>Vector PDF</strong>, the formatted snapshot is briefly passed via <code>chrome.storage.local</code> to the Extension&rsquo;s own local print preview tab and is <strong>deleted immediately</strong> once the preview loads (any unopened entry is automatically purged after 10 minutes).</li>
+        <li><strong>Pro License Status:</strong> Local activation state, masked license key display, activation instance identifier, generic browser/OS label, and last validation timestamp if you choose to activate a Pro license.</li>
+        <li><strong>Transient PDF Print Payload:</strong> When you export a <strong>Vector PDF</strong>, the formatted snapshot is briefly passed via <code>chrome.storage.local</code> to the Extension&rsquo;s own local print preview tab (<code>src/print/print.html</code>) and is <strong>deleted immediately</strong> once the preview loads (any unopened stale entry is automatically purged after 10 minutes).</li>
       </ul>
       <p>None of this locally stored data is synced or uploaded to external servers by SongTools.</p>
 
-      <h2>3. Optional Pro License Verification</h2>
+      <h2>3. Optional Pro License Verification &amp; Device Deactivation</h2>
       <p>The Extension requires <strong>no user account, sign-up, or login</strong>.</p>
       <ul>
-        <li>All free features (floating prompt outline, search filtering, and full Markdown copy/download) run completely offline with zero network requests.</li>
-        <li>If you purchase a one-time Pro License Key and manually click <strong>Activate</strong>, the Extension&rsquo;s background service worker sends <strong>only the license key string you entered</strong> (with a generic browser label such as <code>ChatOutline-Chrome</code>) over HTTPS to our license verification endpoint, which verifies validity through our merchant of record (Creem).</li>
-        <li>No conversation text, page URL, account email, or browsing activity is ever included in that verification request.</li>
+        <li><strong>Offline Free Features:</strong> All free features (floating prompt outline, keyword filtering, and full Markdown copy/download) run completely offline with zero network requests.</li>
+        <li><strong>License Activation:</strong> If you purchase a one-time Pro License Key and manually click <strong>Activate</strong>, the Extension&rsquo;s background service worker sends an HTTPS POST request to our Cloudflare Worker license proxy at <code>https://songtools-license.a18720458694.workers.dev</code> (<code>/activate</code>) containing <strong>only the license key string you entered</strong> and a generic browser/OS label (such as <code>Edge-Windows</code> or <code>Chrome-Windows</code>). The Worker forwards this request to our merchant of record (Creem) solely to confirm validity and assign a device activation slot (up to 5 devices per lifetime license).</li>
+        <li><strong>Silent 24-Hour Validation:</strong> While a Pro license is active, the background service worker periodically performs a throttled silent check (at most once every 24 hours) via <code>https://songtools-license.a18720458694.workers.dev</code> (<code>/validate</code>) sending only the license key and activation instance ID to verify license status. If you are offline or the server is unreachable, your existing local Pro status is preserved.</li>
+        <li><strong>Device Deactivation (Deactivate):</strong> You can click <strong>Deactivate This Device</strong> inside the Extension popup at any time. The background service worker sends only your license key and current activation instance ID to <code>https://songtools-license.a18720458694.workers.dev</code> (<code>/deactivate</code>) to release that device slot with Creem and immediately clears the local Pro license state from <code>chrome.storage.local</code>.</li>
+        <li><strong>Zero Conversation Payload:</strong> No conversation text, page URL, browser metadata beyond the generic browser/OS label, account email, or browsing activity is ever included in any activation, validation, or deactivation request.</li>
       </ul>
 
       <h2>4. Minimal Permissions Explanation</h2>
       <p>The Extension follows the principle of least privilege and requests only the minimum browser permissions required to function:</p>
       <ul>
-        <li><code>storage</code>: Stores local UI preferences, local Pro activation status, and transient local print preview data on your device.</li>
-        <li><strong>Scoped Host Access:</strong> Strictly limited to supported web-based AI chat domains so the Extension can render the isolated Shadow DOM outline and read the active conversation locally when you trigger an export.</li>
+        <li><code>storage</code>: Stores local UI preferences, local Pro activation status, and transient local print preview data on your device via <code>chrome.storage.local</code>.</li>
+        <li><strong>Host Permission (<code>host_permissions</code>):</strong> Strictly limited to <code>https://songtools-license.a18720458694.workers.dev/*</code>, used exclusively by the Extension&rsquo;s background service worker for optional Pro license activation (<code>/activate</code>), 24-hour throttled silent validation (<code>/validate</code>), and device deactivation (<code>/deactivate</code>).</li>
+        <li><strong>Scoped Content Script Access (<code>content_scripts.matches</code>):</strong> Strictly limited to the four supported web-based AI chat domains below so the Extension can render the isolated Shadow DOM prompt outline and read the active conversation locally when you trigger an export (no background host permission is requested for these domains):
+          <ul>
+            <li><code>https://chatgpt.com/*</code></li>
+            <li><code>https://chat.openai.com/*</code></li>
+            <li><code>https://claude.ai/*</code></li>
+            <li><code>https://gemini.google.com/*</code></li>
+          </ul>
+        </li>
       </ul>
-      <p>The Extension never requests <code>&lt;all_urls&gt;</code>, <code>tabs</code>, <code>history</code>, or background browsing permissions, and never loads or executes remotely hosted code.</p>
+      <p>The Extension never requests <code>&lt;all_urls&gt;</code>, <code>tabs</code>, <code>history</code>, <code>activeTab</code>, or <code>scripting</code> permissions, and never loads or executes remotely hosted code.</p>
 
       <h2>5. Payment Processing &amp; Children&rsquo;s Privacy</h2>
       <ul>
